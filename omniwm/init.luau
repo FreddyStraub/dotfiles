@@ -65,7 +65,37 @@ bind("Control+Option+Command+P", cmd.switchWorkspace(8))
 bind("Control+Option+Shift+Command+Space", cmd.moveToWorkspace(7))
 bind("Control+Option+Shift+Command+P", cmd.moveToWorkspace(8))
 
+-- With exactly two displays, send the active workspace to the other one.
+bind("Control+Option+Command+Tab", function(ctx)
+    local monitors = ctx.monitors
+    local workspaces = ctx.workspaces
+    if not monitors or #monitors ~= 2 or not workspaces or not ctx.workspace then return end
+
+    for _, workspace in workspaces do
+        if workspace.name == ctx.workspace and workspace.monitor then
+            local first, second = monitors[1], monitors[2]
+            if workspace.monitor ~= first.id and workspace.monitor ~= second.id then return end
+            local from, to = first.frame, second.frame
+            if workspace.monitor == second.id then from, to = to, from end
+            if not from or not to then return end
+
+            local dx = (to.x + to.width / 2) - (from.x + from.width / 2)
+            local dy = (to.y + to.height / 2) - (from.y + from.height / 2)
+            local horizontalGap = math.max(to.x - (from.x + from.width), from.x - (to.x + to.width))
+            local verticalGap = math.max(to.y - (from.y + from.height), from.y - (to.y + to.height))
+            if dx == 0 and dy == 0 then return end
+            local target = { id = workspace.id }
+            local options = { force = true }
+            if horizontalGap >= verticalGap and dx ~= 0 then
+                omniwm.dispatch("workspace", "move-to-monitor", target, dx > 0 and "right" or "left", options)
+            elseif dy ~= 0 then
+                omniwm.dispatch("workspace", "move-to-monitor", target, dy > 0 and "up" or "down", options)
+            end
+            return
+        end
+    end
+end, { reads = { "monitors", "workspaces" } })
+
 -- Intentionally unmapped; see MIGRATION.md:
 -- Control+Option+Command+Backspace: flatten-workspace-tree.
 -- Control+Option+Command+R: reload-config (OmniWM reloads on save).
--- Control+Option+Command+Tab: move workspace to next monitor with wraparound.

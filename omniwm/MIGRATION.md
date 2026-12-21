@@ -15,6 +15,8 @@ Hyper means Control + Option + Command, without Shift.
 | Shift + Command + arrows | Stack/extract or reorder in Niri; join/extract a tab group in Dwindle |
 | Hyper + T | Toggle tabs on the focused Niri column |
 | Hyper + A | Switch the active workspace between Niri and Dwindle |
+| Hyper + Tab | Move the active workspace to the other display when exactly two are connected |
+| Hyper + Shift + arrows | Move the active workspace to the adjacent display |
 | Hyper + C | Toggle Quake terminal |
 | Hyper + O | Toggle Overview |
 | Hyper + Z | Undo a Niri layout change |
@@ -31,15 +33,15 @@ Hyper means Control + Option + Command, without Shift.
 ## Differences
 
 - Dwindle is a binary split layout, not AeroSpace's container tree. Movement uses `move`, which acts on the focused window and joins or extracts tabs in Dwindle. Resizing uses OmniWM's step rather than exactly 50 pixels.
-- Dwindle is the default; Workspace 2 currently uses Niri and the others inherit the default. In Niri on a landscape display, use Shift + Command + Left/Right to stack or extract a window and Up/Down to reorder it within its column. Hyper + T toggles tabs. AeroSpace's arbitrary nested layouts are not reproduced. Hyper + Backspace remains unassigned.
+- Dwindle is the default; all configured workspaces use it unless switched with Hyper + A. In Niri on a landscape display, use Shift + Command + Left/Right to stack or extract a window and Up/Down to reorder it within its column. Hyper + T toggles tabs. AeroSpace's arbitrary nested layouts are not reproduced. Hyper + Backspace remains unassigned.
 - Hyper + R is unassigned because OmniWM watches and reloads the files when saved.
-- Hyper + Tab is unassigned: OmniWM exposes directional workspace-to-monitor movement, but no direct next-monitor operation with AeroSpace's wraparound semantics.
+- Hyper + Tab uses OmniWM’s local automation interface. It does nothing unless exactly two displays are connected. Use Hyper + Shift + arrows for directional moves or when more displays are connected. Moves do not rewrite the workspace’s Home Monitor.
 - Agent and Present have internal numeric names 7 and 8, with matching display labels.
 - Workspaces 1/2/3 are assigned to main/secondary/tertiary monitor roles. This approximates the original assignment; it does not reproduce the built-in-first and regex fallback rules. Adjust monitor ranking in OmniWM Settings for your displays.
 - The source comment describes native macOS fullscreen, but the actual AeroSpace command is `fullscreen`. The translation preserves WM fullscreen; change `toggleFullscreen()` to `toggleNativeFullscreen()` if native fullscreen was intended.
 - Inner gap is 12 on both axes because OmniWM exposes one global size; outer gaps match the source.
 - The explicit Settings hotkey list uses Hyper + Z for Undo and leaves other default global bindings off, except that OmniWM may retain its default Redo binding. Custom shortcuts are listed under Script Shortcuts. Local palette/overview shortcuts retain defaults.
-- Login startup and the JankyBorders startup hook were not migrated as part of the shortcut translation. OmniWM offers its own startup and border settings.
+- AeroSpace login startup is disabled; its JankyBorders hook is kept for manual AeroSpace launches. OmniWM offers its own startup and border settings.
 
 ## Activation and verification
 
