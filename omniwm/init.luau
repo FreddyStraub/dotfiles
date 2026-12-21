@@ -7,11 +7,16 @@ local cmd = omniwm.cmd
 -- Include visible floating windows in spatial focus without replacing the tiled
 -- engine's tab, scrolling, or monitor-edge behavior for normal tiled navigation.
 local function bindFocus(key, direction, axisX, axisY)
-    local fallback = cmd.focus(direction)
+    -- Flex command dispatch captures the previously focused window. During
+    -- rapid cycling it can reject an otherwise valid native directional focus
+    -- as stale. IPC resolves that focus against OmniWM's live state instead.
+    local function focusLive()
+        omniwm.launch({ "/Applications/OmniWM.app/Contents/MacOS/omniwmctl", "command", "focus", direction })
+    end
     bind("Control+Option+Command+" .. key, function(ctx)
         local windows = ctx.workspaceWindows
         if not windows or not ctx.windowId or (ctx.truncated and ctx.truncated.workspaceWindows) then
-            omniwm.dispatch(fallback)
+            focusLive()
             return
         end
         local source = nil
@@ -19,7 +24,7 @@ local function bindFocus(key, direction, axisX, axisY)
         for _, window in ipairs(windows) do
             if window.id == ctx.windowId then source, origin = window, window.frame; break end
         end
-        if not source or not origin then omniwm.dispatch(fallback); return end
+        if not source or not origin then focusLive(); return end
 
         local nearest, nearestScore, centered = nil, math.huge, nil
         for _, window in ipairs(windows) do
@@ -42,7 +47,7 @@ local function bindFocus(key, direction, axisX, axisY)
         if target and (source.floating or target.floating) then
             omniwm.dispatch("window", "focus", target.id)
         else
-            omniwm.dispatch(fallback)
+            focusLive()
         end
     end, { reads = { "workspaceWindows", "frames", "details" } })
 end

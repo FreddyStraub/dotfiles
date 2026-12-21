@@ -96,5 +96,8 @@ local settings: OmniWMSettings = {
         order = "lastUsed",
         showFooter = true,
     },
+    gestures = {
+        workspaceSwipeEnabled = true,
+    },
 }
 return settings
