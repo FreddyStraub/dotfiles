@@ -4,6 +4,28 @@
 local bind = omniwm.keymap.set
 local cmd = omniwm.cmd
 
+-- Scratchpad rows can retain a frame even while parked. Consult the slot's
+-- visibility as well as the window row before targeting a scratchpad.
+local function visibleScratchpad(ctx, window)
+    local bar = ctx.workspaceBar
+    if not bar or (ctx.truncated and ctx.truncated.workspaceBar) then return false end
+    for _, display in ipairs(bar.displays) do
+        if display.id == window.monitor then
+            for _, slot in ipairs(display.scratchpads) do
+                if window.scratchpadSlot == slot.index then
+                    return slot.visible == true
+                end
+                for _, app in ipairs(slot.windows) do
+                    for _, member in ipairs(app.windows) do
+                        if member.id == window.id then return slot.visible == true end
+                    end
+                end
+            end
+        end
+    end
+    return false
+end
+
 -- Include visible floating windows in spatial focus without replacing the tiled
 -- engine's tab, scrolling, or monitor-edge behavior for normal tiled navigation.
 local function bindFocus(key, direction, axisX, axisY)
@@ -30,7 +52,8 @@ local function bindFocus(key, direction, axisX, axisY)
         for _, window in ipairs(windows) do
             local frame = window.frame
             if window.id ~= source.id and frame and window.visible ~= false and not window.hiddenReason
-                and not window.minimized and not window.appHidden and window.monitor == source.monitor then
+                and not window.minimized and not window.appHidden and window.monitor == source.monitor
+                and (not window.scratchpad and not window.scratchpadSlot or visibleScratchpad(ctx, window)) then
                 local dx = frame.x + frame.width / 2 - origin.x - origin.width / 2
                 local dy = frame.y + frame.height / 2 - origin.y - origin.height / 2
                 local forward = dx * axisX + dy * axisY
@@ -49,7 +72,7 @@ local function bindFocus(key, direction, axisX, axisY)
         else
             focusLive()
         end
-    end, { reads = { "workspaceWindows", "frames", "details" } })
+    end, { reads = { "workspaceWindows", "frames", "details", "workspaceBar" } })
 end
 
 bindFocus("H", "left", -1, 0)
