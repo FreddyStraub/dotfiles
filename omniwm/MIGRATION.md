@@ -8,7 +8,7 @@ Hyper means Control + Option + Command, without Shift.
 
 | Keys | OmniWM behavior |
 | --- | --- |
-| Hyper + H/J/K/L | Focus left/down/up/right |
+| Hyper + H/J/K/L | Focus left/down/up/right, including visible floating windows |
 | Shift + Command + H/J/K/L | Move focused window left/down/up/right |
 | Hyper + Left/Right | Shrink/grow focused split using OmniWM's resize step |
 | Hyper + B | Balance sizes |

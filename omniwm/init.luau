@@ -4,11 +4,53 @@
 local bind = omniwm.keymap.set
 local cmd = omniwm.cmd
 
--- Focus navigation.
-bind("Control+Option+Command+H", cmd.focus("left"))
-bind("Control+Option+Command+J", cmd.focus("down"))
-bind("Control+Option+Command+K", cmd.focus("up"))
-bind("Control+Option+Command+L", cmd.focus("right"))
+-- Include visible floating windows in spatial focus without replacing the tiled
+-- engine's tab, scrolling, or monitor-edge behavior for normal tiled navigation.
+local function bindFocus(key, direction, axisX, axisY)
+    local fallback = cmd.focus(direction)
+    bind("Control+Option+Command+" .. key, function(ctx)
+        local windows = ctx.workspaceWindows
+        if not windows or not ctx.windowId or (ctx.truncated and ctx.truncated.workspaceWindows) then
+            omniwm.dispatch(fallback)
+            return
+        end
+        local source = nil
+        local origin = nil
+        for _, window in ipairs(windows) do
+            if window.id == ctx.windowId then source, origin = window, window.frame; break end
+        end
+        if not source or not origin then omniwm.dispatch(fallback); return end
+
+        local nearest, nearestScore, centered = nil, math.huge, nil
+        for _, window in ipairs(windows) do
+            local frame = window.frame
+            if window.id ~= source.id and frame and window.visible ~= false and not window.hiddenReason
+                and not window.minimized and not window.appHidden and window.monitor == source.monitor then
+                local dx = frame.x + frame.width / 2 - origin.x - origin.width / 2
+                local dy = frame.y + frame.height / 2 - origin.y - origin.height / 2
+                local forward = dx * axisX + dy * axisY
+                local across = math.abs(dx * axisY - dy * axisX)
+                local score = forward + 2 * across
+                if forward > 1 and score < nearestScore then
+                    nearest, nearestScore = window, score
+                elseif math.abs(forward) <= 1 and across <= 1 and window.floating ~= source.floating then
+                    centered = window
+                end
+            end
+        end
+        local target = nearest or centered
+        if target and (source.floating or target.floating) then
+            omniwm.dispatch("window", "focus", target.id)
+        else
+            omniwm.dispatch(fallback)
+        end
+    end, { reads = { "workspaceWindows", "frames", "details" } })
+end
+
+bindFocus("H", "left", -1, 0)
+bindFocus("J", "down", 0, -1)
+bindFocus("K", "up", 0, 1)
+bindFocus("L", "right", 1, 0)
 
 -- Move the focused window: reorder, stack, or extract depending on layout.
 bind("Shift+Command+H", cmd.move("left"))
