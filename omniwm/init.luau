@@ -164,7 +164,7 @@ bind("Control+Option+Command+Tab", function(ctx)
             return
         end
     end
-end, { reads = { "monitors", "workspaces" } })
+end, { reads = { "monitors", "workspaces", "frames" } })
 
 -- Intentionally unmapped; see MIGRATION.md:
 -- Control+Option+Command+Backspace: flatten-workspace-tree.
